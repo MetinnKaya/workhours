@@ -1,0 +1,99 @@
+# Project: Work Hours Calculator (Scan price -> show work time)
+# Goal: Minimal, fast MVP. No over-engineering.
+
+## Tech Stack
+- Framework: Expo (React Native) with Expo Router
+- Language: TypeScript (strict)
+- State: useState/useMemo; no heavy state libs in MVP
+- Storage: AsyncStorage (local only)
+- Forms: react-hook-form + zod (validation)
+- UI: react-native-paper OR native components (keep minimal). Prefer native components first.
+- Navigation: Expo Router (file-based routes)
+- Camera/OCR: MVP stage uses manual price input; camera screen can be stubbed. OCR later.
+
+## Platform
+- Dev: Windows + Expo Go (iOS preview)
+- Must avoid native-only steps that require Xcode for MVP.
+
+## App Requirements (MVP Scope)
+- Screens:
+  1) Onboarding/Profile: salary type, amount, currency, work hours/day, work days/month
+  2) Price Input: manual input (camera stub optional)
+  3) Result: show hours+minutes, workdays, % of monthly income
+  4) History: list scans, delete item, clear all
+- Data stored locally (no server, no auth).
+
+## Non-Goals (Do NOT do these)
+- No backend, no login, no cloud sync
+- No complex animations
+- No paid services or API keys
+- No over-abstracted architecture
+
+## Coding Standards
+- TypeScript strict, no `any` unless absolutely necessary with comment.
+- Prefer pure functions for calculations (testable).
+- Keep components small and readable.
+- Use hooks and memoization only when it matters.
+- No inline magic numbers: define constants.
+
+## Project Structure Rules
+- app/ : routes only (screens)
+- components/ : reusable UI components
+- hooks/ : reusable hooks (e.g., useProfile, useHistory)
+- constants/ : constants (defaults, supported currencies)
+- lib/ :
+  - lib/storage.ts (AsyncStorage helpers)
+  - lib/calc.ts (salary & worktime calculations)
+  - lib/format.ts (formatting hours/minutes, currency)
+- types/ : shared types (Profile, ScanItem)
+
+## Naming Conventions
+- Components: PascalCase
+- Files: kebab-case for utilities; PascalCase for components if preferred
+- Types: Profile, SalaryType, CurrencyCode, ScanItem
+- Functions: verbNoun (calculateHourlyWage, computeWorkTime)
+
+## UX Rules
+- Always show detected/entered price with an edit option.
+- Large typography for result.
+- Error states must be user-friendly (no raw stack traces).
+- Dark/Light mode supported via default system.
+
+## Lint/Format
+- ESLint enabled, fix warnings unless they are irrelevant.
+- Prettier formatting, consistent imports.
+
+## Data Model (single source of truth)
+- Profile:
+  - salaryType: 'monthly' | 'weekly' | 'hourly'
+  - salaryAmount: number
+  - currency: 'TRY' | 'USD' | 'EUR' | 'GBP' (extendable)
+  - hoursPerDay: number (default 8)
+  - workDaysPerMonth: number (default 22)
+- ScanItem:
+  - id: string
+  - price: number
+  - currency: CurrencyCode
+  - createdAt: ISO string
+
+## Calculation Rules
+- hourlyWage:
+  - if hourly: salaryAmount
+  - if weekly: salaryAmount / (workDaysPerWeek * hoursPerDay) (use default 5 days/week unless profile adds it)
+  - if monthly: salaryAmount / (workDaysPerMonth * hoursPerDay)
+- workTimeHours = price / hourlyWage
+- Convert to:
+  - hours + minutes (rounded to nearest minute)
+  - workDays = workTimeHours / hoursPerDay
+- Also compute monthlyIncomePercent = (price / monthlySalaryEquivalent) * 100
+  - For hourly/weekly, derive monthly equivalent using defaults (weekly*4.33 or hourly*hoursPerDay*workDaysPerMonth)
+
+## AI Behavior Rules (Cursor)
+- When generating code: modify only necessary files.
+- Provide step-by-step implementation plan before large changes.
+- Keep commits logical (if requested).
+- If unsure, create TODO placeholders instead of guessing APIs.
+
+## Output Expectations
+- MVP first: manual price entry + profile + history + calculations.
+- Camera/OCR only after MVP is stable.
