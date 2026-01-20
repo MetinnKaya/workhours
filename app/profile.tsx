@@ -9,6 +9,7 @@ import type { Profile, SalaryType, CurrencyCode } from '../types/app';
 import { SUPPORTED_CURRENCIES } from '../constants/defaults';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { t, setAppLanguage, getCurrentLanguage } from '../i18n';
 
 const profileSchema = z.object({
   salaryType: z.enum(['monthly', 'weekly', 'hourly']),
@@ -25,6 +26,8 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { profile, loading: profileLoading, saveProfile, error: profileError } = useProfile();
   const [isSaving, setIsSaving] = React.useState(false);
+  const [currentLang, setCurrentLang] = React.useState< 'tr' | 'en' | 'de'>(getCurrentLanguage());
+  const [, forceUpdate] = React.useState({});
 
   const {
     control,
@@ -45,6 +48,17 @@ export default function ProfileScreen() {
   });
 
   const salaryType = watch('salaryType');
+
+  const handleLanguageChange = async (lang: 'tr' | 'en' | 'de') => {
+    try {
+      await setAppLanguage(lang);
+      setCurrentLang(lang);
+      // Force re-render to update all translated strings immediately
+      forceUpdate({});
+    } catch (error) {
+      Alert.alert(t('common.error'), error instanceof Error ? error.message : 'Failed to change language');
+    }
+  };
 
   // Load profile data into form
   useEffect(() => {
@@ -72,7 +86,7 @@ export default function ProfileScreen() {
       await saveProfile(updatedProfile);
       router.back();
     } catch (error) {
-      Alert.alert('Error', error instanceof Error ? error.message : 'Failed to save profile');
+      Alert.alert(t('common.error'), error instanceof Error ? error.message : t('error.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -90,7 +104,7 @@ export default function ProfileScreen() {
     <Screen>
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
-          <Text style={styles.title}>Profile Settings</Text>
+          <Text style={styles.title}>{t('profile.title')}</Text>
 
           {profileError && (
             <View style={styles.errorContainer}>
@@ -101,7 +115,7 @@ export default function ProfileScreen() {
           <View style={styles.form}>
             {/* Salary Type */}
             <View style={styles.field}>
-              <Text style={styles.label}>Salary Type</Text>
+              <Text style={styles.label}>{t('profile.salaryType')}</Text>
               <Controller
                 control={control}
                 name="salaryType"
@@ -114,7 +128,7 @@ export default function ProfileScreen() {
                         onPress={() => onChange(type)}
                       >
                         <Text style={[styles.segmentText, value === type && styles.segmentTextActive]}>
-                          {type.charAt(0).toUpperCase() + type.slice(1)}
+                          {t(`profile.${type}` as any)}
                         </Text>
                       </TouchableOpacity>
                     ))}
@@ -126,7 +140,7 @@ export default function ProfileScreen() {
 
             {/* Salary Amount */}
             <View style={styles.field}>
-              <Text style={styles.label}>Salary Amount</Text>
+              <Text style={styles.label}>{t('profile.salaryAmount')}</Text>
               <Controller
                 control={control}
                 name="salaryAmount"
@@ -148,7 +162,7 @@ export default function ProfileScreen() {
 
             {/* Currency */}
             <View style={styles.field}>
-              <Text style={styles.label}>Currency</Text>
+              <Text style={styles.label}>{t('profile.currency')}</Text>
               <Controller
                 control={control}
                 name="currency"
@@ -173,7 +187,7 @@ export default function ProfileScreen() {
 
             {/* Hours Per Day */}
             <View style={styles.field}>
-              <Text style={styles.label}>Hours Per Day</Text>
+              <Text style={styles.label}>{t('profile.hoursPerDay')}</Text>
               <Controller
                 control={control}
                 name="hoursPerDay"
@@ -195,7 +209,7 @@ export default function ProfileScreen() {
 
             {/* Work Days Per Month */}
             <View style={styles.field}>
-              <Text style={styles.label}>Work Days Per Month</Text>
+              <Text style={styles.label}>{t('profile.workDaysPerMonth')}</Text>
               <Controller
                 control={control}
                 name="workDaysPerMonth"
@@ -220,7 +234,7 @@ export default function ProfileScreen() {
             {/* Work Days Per Week (only for weekly) */}
             {salaryType === 'weekly' && (
               <View style={styles.field}>
-                <Text style={styles.label}>Work Days Per Week</Text>
+                <Text style={styles.label}>{t('profile.workDaysPerWeek')}</Text>
                 <Controller
                   control={control}
                   name="workDaysPerWeek"
@@ -241,7 +255,38 @@ export default function ProfileScreen() {
               </View>
             )}
 
-            <PrimaryButton title="Save" onPress={handleSubmit(onSubmit)} loading={isSaving} style={styles.saveButton} />
+            {/* Language Selection */}
+            <View style={styles.field}>
+              <Text style={styles.label}>{t('profile.language')}</Text>
+              <View style={styles.segmentedControl}>
+                <TouchableOpacity
+                  style={[styles.segment, currentLang === 'tr' && styles.segmentActive]}
+                  onPress={() => handleLanguageChange('tr')}
+                >
+                  <Text style={[styles.segmentText, currentLang === 'tr' && styles.segmentTextActive]}>
+                    {t('profile.language.turkish')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.segment, currentLang === 'en' && styles.segmentActive]}
+                  onPress={() => handleLanguageChange('en')}
+                >
+                  <Text style={[styles.segmentText, currentLang === 'en' && styles.segmentTextActive]}>
+                    {t('profile.language.english')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.segment, currentLang === 'de' && styles.segmentActive]}
+                  onPress={() => handleLanguageChange('de')}
+                >
+                  <Text style={[styles.segmentText, currentLang === 'de' && styles.segmentTextActive]}>
+                    {t('profile.language.german')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <PrimaryButton title={t('profile.save')} onPress={handleSubmit(onSubmit)} loading={isSaving} style={styles.saveButton} />
           </View>
         </View>
       </ScrollView>

@@ -2,21 +2,22 @@ import React from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
 import { useHistory } from '../hooks/useHistory';
 import { HistoryItem } from '../components/HistoryItem';
+import { t } from '../i18n';
 
 export default function HistoryScreen() {
   const { history, loading, error, deleteItem, clearAll } = useHistory();
 
   const handleDelete = (id: string) => {
-    Alert.alert('Delete Item', 'Are you sure you want to delete this item?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('history.deleteItem'), t('history.deleteConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteItem(id);
           } catch (err) {
-            Alert.alert('Error', err instanceof Error ? err.message : 'Failed to delete item');
+            Alert.alert(t('common.error'), err instanceof Error ? err.message : t('error.deleteFailed'));
           }
         },
       },
@@ -28,16 +29,16 @@ export default function HistoryScreen() {
       return;
     }
 
-    Alert.alert('Clear All History', 'Are you sure you want to delete all history?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('history.clearAll'), t('history.clearConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Clear All',
+        text: t('history.clearAll'),
         style: 'destructive',
         onPress: async () => {
           try {
             await clearAll();
           } catch (err) {
-            Alert.alert('Error', err instanceof Error ? err.message : 'Failed to clear history');
+            Alert.alert(t('common.error'), err instanceof Error ? err.message : t('error.clearFailed'));
           }
         },
       },
@@ -63,7 +64,7 @@ export default function HistoryScreen() {
   if (history.length === 0) {
     return (
       <View style={styles.centerContainer}>
-        <Text style={styles.emptyText}>No history yet.</Text>
+        <Text style={styles.emptyText}>{t('history.empty')}</Text>
       </View>
     );
   }
@@ -71,9 +72,9 @@ export default function HistoryScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>History</Text>
+        <Text style={styles.title}>{t('history.title')}</Text>
         <TouchableOpacity style={styles.clearButton} onPress={handleClearAll}>
-          <Text style={styles.clearButtonText}>Clear All</Text>
+          <Text style={styles.clearButtonText}>{t('history.clearAll')}</Text>
         </TouchableOpacity>
       </View>
       <FlatList

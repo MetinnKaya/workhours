@@ -6,6 +6,7 @@ import { computeWorkTime } from '../lib/calc';
 import { formatHoursMinutes, formatPercent } from '../lib/format';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { t } from '../i18n';
 
 export default function ResultScreen() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export default function ResultScreen() {
     const priceParam = params.price;
     
     if (!priceParam) {
-      setError('Price parameter is missing');
+      setError(t('error.priceMissing'));
       return;
     }
 
@@ -35,7 +36,7 @@ export default function ResultScreen() {
 
     try {
       if (isNaN(price) || price <= 0) {
-        setError('Invalid price. Please enter a valid price.');
+        setError(t('error.invalidPriceGeneric'));
         return;
       }
 
@@ -43,7 +44,7 @@ export default function ResultScreen() {
       setResult(calculated);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to calculate work time');
+      setError(err instanceof Error ? err.message : t('error.calculateFailed'));
     }
   }, [params.price, profile, profileLoading]);
 
@@ -67,9 +68,9 @@ export default function ResultScreen() {
     return (
       <Screen style={styles.centerContainer}>
         <View style={styles.errorContainer}>
-          <Text style={styles.errorTitle}>Error</Text>
+          <Text style={styles.errorTitle}>{t('result.error')}</Text>
           <Text style={styles.errorText}>{error}</Text>
-          <PrimaryButton title="Back" onPress={handleBack} style={styles.backButton} />
+          <PrimaryButton title={t('result.back')} onPress={handleBack} style={styles.backButton} />
         </View>
       </Screen>
     );
@@ -90,19 +91,19 @@ export default function ResultScreen() {
     <Screen>
       <View style={styles.container}>
         <View style={styles.resultContainer}>
-          <Text style={styles.timeLabel}>Work Time</Text>
-          <Text style={styles.timeValue}>{result.hours} saat {result.minutes} dk</Text>
+          <Text style={styles.timeLabel}>{t('result.workTime')}</Text>
+          <Text style={styles.timeValue}>{result.hours} {t('result.hours')} {result.minutes} {t('result.minutes')}</Text>
           
           <View style={styles.detailsContainer}>
-            <Text style={styles.detailText}>≈ {workDaysRounded} gün</Text>
-            <Text style={styles.detailText}>{formatPercent(result.monthlyIncomePercent)} of monthly income</Text>
+            <Text style={styles.detailText}>{t('result.approxDays', { days: workDaysRounded })}</Text>
+            <Text style={styles.detailText}>{t('result.monthlyIncome', { percent: formatPercent(result.monthlyIncomePercent) })}</Text>
           </View>
         </View>
 
         <View style={styles.actions}>
-          <PrimaryButton title="Back" onPress={handleBack} style={styles.backButton} />
+          <PrimaryButton title={t('result.back')} onPress={handleBack} style={styles.backButton} />
           <TouchableOpacity onPress={handleOpenHistory} style={styles.historyLink}>
-            <Text style={styles.historyLinkText}>📜 View History</Text>
+            <Text style={styles.historyLinkText}>{t('result.viewHistory')}</Text>
           </TouchableOpacity>
         </View>
       </View>

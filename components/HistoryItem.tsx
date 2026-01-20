@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import type { ScanItem } from '../types/app';
-import { formatMoney, formatHoursMinutes } from '../lib/format';
+import { formatMoney } from '../lib/format';
+import { t } from '../i18n';
 
 interface HistoryItemProps {
   item: ScanItem;
@@ -14,7 +15,7 @@ export function HistoryItem({ item, onDelete }: HistoryItemProps) {
       <View style={styles.content}>
         <Text style={styles.price}>{formatMoney(item.price, item.currency)}</Text>
         <Text style={styles.time}>
-          {item.result.hours} saat {item.result.minutes} dk
+          {item.result.hours} {t('result.hours')} {item.result.minutes} {t('result.minutes')}
         </Text>
       </View>
       <TouchableOpacity style={styles.deleteButton} onPress={() => onDelete(item.id)}>

@@ -7,6 +7,7 @@ import { calculateHourlyWage } from '../lib/calc';
 import { formatMoney } from '../lib/format';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { t } from '../i18n';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function HomeScreen() {
     const priceNum = parseFloat(price.trim());
     
     if (!price || isNaN(priceNum) || priceNum <= 0) {
-      Alert.alert('Invalid Price', 'Please enter a valid price greater than zero.');
+      Alert.alert(t('error.invalidPrice'), t('error.invalidPriceMessage'));
       return;
     }
 
@@ -29,8 +30,8 @@ export default function HomeScreen() {
       const hourlyWage = calculateHourlyWage(profile);
       if (hourlyWage <= 0 || !Number.isFinite(hourlyWage)) {
         Alert.alert(
-          'Profile Error',
-          'Please configure your profile with valid salary information before calculating.',
+          t('error.profileError'),
+          t('error.profileErrorMessage'),
         );
         return;
       }
@@ -47,8 +48,8 @@ export default function HomeScreen() {
       router.push(`/result?price=${priceNum}`);
     } catch (error) {
       Alert.alert(
-        'Error',
-        error instanceof Error ? error.message : 'Failed to calculate. Please check your profile settings.',
+        t('common.error'),
+        error instanceof Error ? error.message : t('error.calculateFailed'),
       );
     } finally {
       setIsCalculating(false);
@@ -87,15 +88,15 @@ export default function HomeScreen() {
     <Screen>
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
-          <Text style={styles.title}>Work Hours Calculator</Text>
+          <Text style={styles.title}>{t('home.title')}</Text>
           
           <View style={styles.hourlyWageContainer}>
-            <Text style={styles.hourlyWageLabel}>Current Hourly Wage:</Text>
+            <Text style={styles.hourlyWageLabel}>{t('home.hourlyWage')}</Text>
             <Text style={styles.hourlyWageValue}>{hourlyWageDisplay}</Text>
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Enter Price ({currency})</Text>
+            <Text style={styles.label}>{t('home.enterPrice')} ({currency})</Text>
             <TextInput
               style={styles.input}
               value={price}
@@ -107,7 +108,7 @@ export default function HomeScreen() {
           </View>
 
           <PrimaryButton
-            title="Calculate"
+            title={t('home.calculate')}
             onPress={handleCalculate}
             loading={isCalculating}
             disabled={!price.trim()}
@@ -116,10 +117,10 @@ export default function HomeScreen() {
 
           <View style={styles.linksContainer}>
             <TouchableOpacity onPress={handleOpenProfile} style={styles.link}>
-              <Text style={styles.linkText}>⚙️ Configure Profile</Text>
+              <Text style={styles.linkText}>{t('home.configureProfile')}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleOpenHistory} style={styles.link}>
-              <Text style={styles.linkText}>📜 History</Text>
+              <Text style={styles.linkText}>{t('home.history')}</Text>
             </TouchableOpacity>
           </View>
         </View>
