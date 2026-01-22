@@ -9,11 +9,13 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { Card } from '../components/Card';
 import { theme } from '../constants/theme';
 import { t } from '../i18n';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ResultScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const { profile, loading: profileLoading } = useProfile();
+  const { language } = useLanguage();
   const [result, setResult] = useState<{
     hours: number;
     minutes: number;

@@ -1,24 +1,16 @@
-import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Stack } from 'expo-router';
 import 'react-native-reanimated';
-import { initI18n } from '../i18n';
+import { LanguageProvider, useLanguage } from '../context/LanguageContext';
+import { theme } from '../constants/theme';
 
-export default function RootLayout() {
-  const [isInitializing, setIsInitializing] = useState(true);
+function InnerLayout() {
+  const { initialized } = useLanguage();
 
-  useEffect(() => {
-    async function initialize() {
-      await initI18n();
-      setIsInitializing(false);
-    }
-    initialize();
-  }, []);
-
-  if (isInitializing) {
+  if (!initialized) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </View>
     );
   }
@@ -26,11 +18,19 @@ export default function RootLayout() {
   return <Stack screenOptions={{ headerShown: false }} />;
 }
 
+export default function RootLayout() {
+  return (
+    <LanguageProvider>
+      <InnerLayout />
+    </LanguageProvider>
+  );
+}
+
 const styles = StyleSheet.create({
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.background,
   },
 });

@@ -5,9 +5,11 @@ import { HistoryItem } from '../components/HistoryItem';
 import { Screen } from '../components/Screen';
 import { theme } from '../constants/theme';
 import { t } from '../i18n';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function HistoryScreen() {
   const { history, loading, error, deleteItem, clearAll } = useHistory();
+  const { language } = useLanguage();
 
   const handleDelete = (id: string) => {
     Alert.alert(t('history.deleteItem'), t('history.deleteConfirm'), [

@@ -2,6 +2,7 @@ import { I18n } from 'i18n-js';
 import * as Localization from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { translations, type SupportedLanguage } from './translations';
+export type { SupportedLanguage };
 
 const STORAGE_KEY = 'APP_LANGUAGE';
 

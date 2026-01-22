@@ -10,7 +10,8 @@ import { SUPPORTED_CURRENCIES } from '../constants/defaults';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { theme } from '../constants/theme';
-import { t, setAppLanguage, getCurrentLanguage } from '../i18n';
+import { t } from '../i18n';
+import { useLanguage } from '../context/LanguageContext';
 
 const profileSchema = z.object({
   salaryType: z.enum(['monthly', 'weekly', 'hourly']),
@@ -27,8 +28,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { profile, loading: profileLoading, saveProfile, error: profileError } = useProfile();
   const [isSaving, setIsSaving] = React.useState(false);
-  const [currentLang, setCurrentLang] = React.useState<'tr' | 'en' | 'de'>(getCurrentLanguage());
-  const [, forceUpdate] = React.useState({});
+  const { language, setLanguage } = useLanguage();
 
   const {
     control,
@@ -52,10 +52,7 @@ export default function ProfileScreen() {
 
   const handleLanguageChange = async (lang: 'tr' | 'en' | 'de') => {
     try {
-      await setAppLanguage(lang);
-      setCurrentLang(lang);
-      // Force re-render to update all translated strings immediately
-      forceUpdate({});
+      await setLanguage(lang);
     } catch (error) {
       Alert.alert(t('common.error'), error instanceof Error ? error.message : 'Failed to change language');
     }
@@ -265,26 +262,26 @@ export default function ProfileScreen() {
               <Text style={styles.label}>{t('profile.language')}</Text>
               <View style={styles.segmentedControl}>
                 <TouchableOpacity
-                  style={[styles.segment, currentLang === 'tr' && styles.segmentActive]}
+                  style={[styles.segment, language === 'tr' && styles.segmentActive]}
                   onPress={() => handleLanguageChange('tr')}
                 >
-                  <Text style={[styles.segmentText, currentLang === 'tr' && styles.segmentTextActive]}>
+                  <Text style={[styles.segmentText, language === 'tr' && styles.segmentTextActive]}>
                     {t('profile.language.turkish')}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.segment, currentLang === 'en' && styles.segmentActive]}
+                  style={[styles.segment, language === 'en' && styles.segmentActive]}
                   onPress={() => handleLanguageChange('en')}
                 >
-                  <Text style={[styles.segmentText, currentLang === 'en' && styles.segmentTextActive]}>
+                  <Text style={[styles.segmentText, language === 'en' && styles.segmentTextActive]}>
                     {t('profile.language.english')}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.segment, currentLang === 'de' && styles.segmentActive]}
+                  style={[styles.segment, language === 'de' && styles.segmentActive]}
                   onPress={() => handleLanguageChange('de')}
                 >
-                  <Text style={[styles.segmentText, currentLang === 'de' && styles.segmentTextActive]}>
+                  <Text style={[styles.segmentText, language === 'de' && styles.segmentTextActive]}>
                     {t('profile.language.german')}
                   </Text>
                 </TouchableOpacity>

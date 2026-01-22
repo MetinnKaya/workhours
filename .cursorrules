@@ -145,3 +145,27 @@ E) No runtime crashes in console.
 - Do not break AsyncStorage persistence
 - Keep i18n-js (no migration)
 
+## Global State Rule (Language/Theme)
+- Language switching must re-render the entire app immediately.
+- Do NOT rely on forceUpdate hacks in screens.
+- Use a single source of truth via React Context (LanguageProvider).
+- setAppLanguage() must update i18n.locale AND update Context state to trigger UI refresh.
+- initI18n() must be called once at app start (Root layout), not scattered.
+
+## Acceptance Criteria (Language)
+- Changing language in Profile updates texts immediately on the current screen and other screens.
+- Language persists after app restart (AsyncStorage).
+- No raw translation keys or [missing "..."] placeholders appear.
+
+
+## MVP Forms Rule (avoid refactor churn)
+- Do NOT refactor existing inputs to react-hook-form unless specifically asked.
+- Use react-hook-form + zod only when adding NEW complex forms.
+- Keep current working form approach stable.
+
+## Theme Scope
+- UI is dark-mode only for now. Do NOT implement light mode until explicitly requested.
+
+## Language Change Implementation Detail
+- In Profile, language changes must call LanguageContext.setLanguage(lang).
+- Do not rely on AsyncStorage write alone to update UI.

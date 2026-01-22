@@ -10,6 +10,7 @@ import { PrimaryButton } from '../components/PrimaryButton';
 import { Card } from '../components/Card';
 import { theme } from '../constants/theme';
 import { t } from '../i18n';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function HomeScreen() {
   const { addScan } = useHistory();
   const [price, setPrice] = useState('');
   const [isCalculating, setIsCalculating] = useState(false);
+  const { language } = useLanguage();
 
   const handleCalculate = async () => {
     const priceNum = parseFloat(price.trim());
