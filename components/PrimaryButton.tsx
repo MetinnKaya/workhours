@@ -1,5 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, ViewStyle } from 'react-native';
+import { theme } from '../constants/theme';
 
 interface PrimaryButtonProps {
   title: string;
@@ -10,7 +11,7 @@ interface PrimaryButtonProps {
 }
 
 /**
- * Primary button component
+ * Primary button component using design system theme
  */
 export function PrimaryButton({ title, onPress, disabled = false, loading = false, style }: PrimaryButtonProps) {
   return (
@@ -18,10 +19,10 @@ export function PrimaryButton({ title, onPress, disabled = false, loading = fals
       style={[styles.button, disabled && styles.buttonDisabled, style]}
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.7}
+      activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color="#fff" />
+        <ActivityIndicator color={theme.colors.white} />
       ) : (
         <Text style={styles.buttonText}>{title}</Text>
       )}
@@ -31,21 +32,21 @@ export function PrimaryButton({ title, onPress, disabled = false, loading = fals
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: '#007AFF',
+    backgroundColor: theme.colors.primary,
     paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 8,
+    paddingHorizontal: theme.spacing.lg,
+    borderRadius: theme.radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
+    ...theme.shadow.sm,
   },
   buttonDisabled: {
-    backgroundColor: '#ccc',
+    backgroundColor: theme.colors.surfaceLight,
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.white,
+    ...theme.typography.bodyBold,
   },
 });

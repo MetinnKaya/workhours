@@ -6,6 +6,8 @@ import { computeWorkTime } from '../lib/calc';
 import { formatHoursMinutes, formatPercent } from '../lib/format';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { Card } from '../components/Card';
+import { theme } from '../constants/theme';
 import { t } from '../i18n';
 
 export default function ResultScreen() {
@@ -22,7 +24,7 @@ export default function ResultScreen() {
 
   useEffect(() => {
     const priceParam = params.price;
-    
+
     if (!priceParam) {
       setError(t('error.priceMissing'));
       return;
@@ -59,18 +61,20 @@ export default function ResultScreen() {
   if (profileLoading) {
     return (
       <Screen style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </Screen>
     );
   }
 
   if (error) {
     return (
-      <Screen style={styles.centerContainer}>
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorTitle}>{t('result.error')}</Text>
-          <Text style={styles.errorText}>{error}</Text>
-          <PrimaryButton title={t('result.back')} onPress={handleBack} style={styles.backButton} />
+      <Screen style={styles.screen}>
+        <View style={styles.centerContainer}>
+          <Card style={styles.errorCard}>
+            <Text style={styles.errorTitle}>{t('result.error')}</Text>
+            <Text style={styles.errorText}>{error}</Text>
+            <PrimaryButton title={t('result.back')} onPress={handleBack} style={styles.backButton} />
+          </Card>
         </View>
       </Screen>
     );
@@ -79,27 +83,34 @@ export default function ResultScreen() {
   if (!result) {
     return (
       <Screen style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </Screen>
     );
   }
 
-  const timeString = formatHoursMinutes(result.hours, result.minutes);
   const workDaysRounded = Math.round(result.workDays * 10) / 10; // Round to 1 decimal
 
   return (
-    <Screen>
+    <Screen style={styles.screen}>
       <View style={styles.container}>
-        <View style={styles.resultContainer}>
+        {/* Main Result Card */}
+        <Card style={styles.resultCard} elevated>
           <Text style={styles.timeLabel}>{t('result.workTime')}</Text>
-          <Text style={styles.timeValue}>{result.hours} {t('result.hours')} {result.minutes} {t('result.minutes')}</Text>
-          
-          <View style={styles.detailsContainer}>
-            <Text style={styles.detailText}>{t('result.approxDays', { days: workDaysRounded })}</Text>
-            <Text style={styles.detailText}>{t('result.monthlyIncome', { percent: formatPercent(result.monthlyIncomePercent) })}</Text>
-          </View>
-        </View>
+          <Text style={styles.timeValue}>
+            {result.hours} <Text style={styles.timeUnit}>{t('result.hours')}</Text> {result.minutes} <Text style={styles.timeUnit}>{t('result.minutes')}</Text>
+          </Text>
 
+          <View style={styles.detailsContainer}>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailText}>{t('result.approxDays', { days: workDaysRounded })}</Text>
+            </View>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailText}>{t('result.monthlyIncome', { percent: formatPercent(result.monthlyIncomePercent) })}</Text>
+            </View>
+          </View>
+        </Card>
+
+        {/* Actions */}
         <View style={styles.actions}>
           <PrimaryButton title={t('result.back')} onPress={handleBack} style={styles.backButton} />
           <TouchableOpacity onPress={handleOpenHistory} style={styles.historyLink}>
@@ -112,73 +123,90 @@ export default function ResultScreen() {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: theme.colors.background,
+  },
   centerContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: theme.colors.background,
   },
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 32,
-    paddingVertical: 32,
+    gap: theme.spacing.xl,
+    paddingVertical: theme.spacing.xl,
   },
-  resultContainer: {
+  resultCard: {
+    width: '100%',
+    maxWidth: 360,
     alignItems: 'center',
-    gap: 16,
-    padding: 24,
+    gap: theme.spacing.md,
+    paddingVertical: theme.spacing.xl,
   },
   timeLabel: {
-    fontSize: 18,
-    color: '#666',
-    fontWeight: '500',
+    ...theme.typography.body,
+    color: theme.colors.textSecondary,
   },
   timeValue: {
-    fontSize: 48,
-    fontWeight: 'bold',
-    color: '#000',
+    ...theme.typography.hero,
+    color: theme.colors.text,
     textAlign: 'center',
+  },
+  timeUnit: {
+    ...theme.typography.h2,
+    color: theme.colors.textMuted,
   },
   detailsContainer: {
     alignItems: 'center',
-    gap: 8,
-    marginTop: 8,
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.md,
+    paddingTop: theme.spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    width: '100%',
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
   },
   detailText: {
-    fontSize: 20,
-    color: '#666',
-    fontWeight: '500',
+    ...theme.typography.h3,
+    color: theme.colors.textSecondary,
   },
   actions: {
     width: '100%',
-    maxWidth: 300,
-    gap: 12,
+    maxWidth: 320,
+    gap: theme.spacing.sm,
     alignItems: 'center',
   },
   backButton: {
     width: '100%',
   },
   historyLink: {
-    padding: 12,
+    padding: theme.spacing.sm,
   },
   historyLinkText: {
-    fontSize: 16,
-    color: '#007AFF',
-    textDecorationLine: 'underline',
+    ...theme.typography.body,
+    color: theme.colors.primaryLight,
   },
-  errorContainer: {
+  errorCard: {
     alignItems: 'center',
-    gap: 16,
-    padding: 24,
+    gap: theme.spacing.md,
+    padding: theme.spacing.lg,
+    maxWidth: 320,
   },
   errorTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#c00',
+    ...theme.typography.h2,
+    color: theme.colors.error,
   },
   errorText: {
-    fontSize: 16,
-    color: '#666',
+    ...theme.typography.body,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
 });
+

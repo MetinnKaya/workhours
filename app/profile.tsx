@@ -9,6 +9,7 @@ import type { Profile, SalaryType, CurrencyCode } from '../types/app';
 import { SUPPORTED_CURRENCIES } from '../constants/defaults';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { theme } from '../constants/theme';
 import { t, setAppLanguage, getCurrentLanguage } from '../i18n';
 
 const profileSchema = z.object({
@@ -26,7 +27,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { profile, loading: profileLoading, saveProfile, error: profileError } = useProfile();
   const [isSaving, setIsSaving] = React.useState(false);
-  const [currentLang, setCurrentLang] = React.useState< 'tr' | 'en' | 'de'>(getCurrentLanguage());
+  const [currentLang, setCurrentLang] = React.useState<'tr' | 'en' | 'de'>(getCurrentLanguage());
   const [, forceUpdate] = React.useState({});
 
   const {
@@ -95,13 +96,13 @@ export default function ProfileScreen() {
   if (profileLoading) {
     return (
       <Screen style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
           <Text style={styles.title}>{t('profile.title')}</Text>
@@ -135,7 +136,7 @@ export default function ProfileScreen() {
                   </View>
                 )}
               />
-              {errors.salaryType && <Text style={styles.errorText}>{errors.salaryType.message}</Text>}
+              {errors.salaryType && <Text style={styles.fieldError}>{errors.salaryType.message}</Text>}
             </View>
 
             {/* Salary Amount */}
@@ -154,10 +155,11 @@ export default function ProfileScreen() {
                     }}
                     keyboardType="decimal-pad"
                     placeholder="0"
+                    placeholderTextColor={theme.colors.textMuted}
                   />
                 )}
               />
-              {errors.salaryAmount && <Text style={styles.errorText}>{errors.salaryAmount.message}</Text>}
+              {errors.salaryAmount && <Text style={styles.fieldError}>{errors.salaryAmount.message}</Text>}
             </View>
 
             {/* Currency */}
@@ -182,7 +184,7 @@ export default function ProfileScreen() {
                   </View>
                 )}
               />
-              {errors.currency && <Text style={styles.errorText}>{errors.currency.message}</Text>}
+              {errors.currency && <Text style={styles.fieldError}>{errors.currency.message}</Text>}
             </View>
 
             {/* Hours Per Day */}
@@ -201,10 +203,11 @@ export default function ProfileScreen() {
                     }}
                     keyboardType="decimal-pad"
                     placeholder="8"
+                    placeholderTextColor={theme.colors.textMuted}
                   />
                 )}
               />
-              {errors.hoursPerDay && <Text style={styles.errorText}>{errors.hoursPerDay.message}</Text>}
+              {errors.hoursPerDay && <Text style={styles.fieldError}>{errors.hoursPerDay.message}</Text>}
             </View>
 
             {/* Work Days Per Month */}
@@ -223,11 +226,12 @@ export default function ProfileScreen() {
                     }}
                     keyboardType="number-pad"
                     placeholder="22"
+                    placeholderTextColor={theme.colors.textMuted}
                   />
                 )}
               />
               {errors.workDaysPerMonth && (
-                <Text style={styles.errorText}>{errors.workDaysPerMonth.message}</Text>
+                <Text style={styles.fieldError}>{errors.workDaysPerMonth.message}</Text>
               )}
             </View>
 
@@ -248,10 +252,11 @@ export default function ProfileScreen() {
                       }}
                       keyboardType="number-pad"
                       placeholder="5"
+                      placeholderTextColor={theme.colors.textMuted}
                     />
                   )}
                 />
-                {errors.workDaysPerWeek && <Text style={styles.errorText}>{errors.workDaysPerWeek.message}</Text>}
+                {errors.workDaysPerWeek && <Text style={styles.fieldError}>{errors.workDaysPerWeek.message}</Text>}
               </View>
             )}
 
@@ -295,105 +300,110 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: theme.colors.background,
+  },
   centerContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: theme.colors.background,
   },
   scrollContent: {
-    paddingVertical: 24,
+    paddingVertical: theme.spacing.lg,
   },
   container: {
-    gap: 16,
+    gap: theme.spacing.md,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 8,
-    color: '#000',
+    ...theme.typography.h1,
+    color: theme.colors.text,
+    marginBottom: theme.spacing.sm,
   },
   form: {
-    gap: 20,
+    gap: theme.spacing.lg,
   },
   field: {
-    gap: 8,
+    gap: theme.spacing.sm,
   },
   label: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#000',
+    ...theme.typography.label,
+    color: theme.colors.textSecondary,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    backgroundColor: '#f9f9f9',
-    color: '#000',
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.sm,
+    padding: theme.spacing.sm + 4,
+    ...theme.typography.body,
+    backgroundColor: theme.colors.surfaceLight,
+    color: theme.colors.text,
   },
   segmentedControl: {
     flexDirection: 'row',
-    borderRadius: 8,
+    borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: theme.colors.border,
     overflow: 'hidden',
   },
   segment: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: theme.spacing.sm + 4,
     alignItems: 'center',
-    backgroundColor: '#f9f9f9',
+    backgroundColor: theme.colors.surface,
   },
   segmentActive: {
-    backgroundColor: '#007AFF',
+    backgroundColor: theme.colors.primary,
   },
   segmentText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    ...theme.typography.caption,
+    color: theme.colors.textMuted,
   },
   segmentTextActive: {
-    color: '#fff',
+    color: theme.colors.white,
     fontWeight: '600',
   },
   pickerContainer: {
     flexDirection: 'row',
-    gap: 8,
+    gap: theme.spacing.sm,
     flexWrap: 'wrap',
   },
   pickerOption: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 8,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: '#ddd',
-    backgroundColor: '#f9f9f9',
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
   },
   pickerOptionActive: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
   pickerOptionText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    ...theme.typography.caption,
+    color: theme.colors.textMuted,
   },
   pickerOptionTextActive: {
-    color: '#fff',
+    color: theme.colors.white,
     fontWeight: '600',
   },
   saveButton: {
-    marginTop: 8,
+    marginTop: theme.spacing.sm,
   },
   errorContainer: {
-    backgroundColor: '#fee',
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: theme.colors.error + '20',
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: '#fcc',
+    borderColor: theme.colors.error,
   },
   errorText: {
-    color: '#c00',
-    fontSize: 14,
+    color: theme.colors.error,
+    ...theme.typography.caption,
+  },
+  fieldError: {
+    color: theme.colors.error,
+    ...theme.typography.small,
   },
 });
+

@@ -2,6 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
 import { useHistory } from '../hooks/useHistory';
 import { HistoryItem } from '../components/HistoryItem';
+import { Screen } from '../components/Screen';
+import { theme } from '../constants/theme';
 import { t } from '../i18n';
 
 export default function HistoryScreen() {
@@ -47,30 +49,30 @@ export default function HistoryScreen() {
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
-      </View>
+      <Screen style={styles.centerContainer}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+      </Screen>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.centerContainer}>
+      <Screen style={styles.centerContainer}>
         <Text style={styles.errorText}>{error}</Text>
-      </View>
+      </Screen>
     );
   }
 
   if (history.length === 0) {
     return (
-      <View style={styles.centerContainer}>
+      <Screen style={styles.centerContainer}>
         <Text style={styles.emptyText}>{t('history.empty')}</Text>
-      </View>
+      </Screen>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <Screen style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>{t('history.title')}</Text>
         <TouchableOpacity style={styles.clearButton} onPress={handleClearAll}>
@@ -81,49 +83,52 @@ export default function HistoryScreen() {
         data={history}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <HistoryItem item={item} onDelete={handleDelete} />}
+        contentContainerStyle={styles.listContent}
       />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#fff',
+    paddingHorizontal: 0,
+    backgroundColor: theme.colors.background,
   },
   centerContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: theme.colors.background,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 16,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: theme.colors.border,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000',
+    ...theme.typography.h1,
+    color: theme.colors.text,
   },
   clearButton: {
-    padding: 8,
+    padding: theme.spacing.sm,
   },
   clearButtonText: {
-    fontSize: 16,
-    color: '#c00',
-    fontWeight: '600',
+    ...theme.typography.label,
+    color: theme.colors.error,
+  },
+  listContent: {
+    paddingBottom: theme.spacing.lg,
   },
   emptyText: {
-    fontSize: 18,
-    color: '#666',
+    ...theme.typography.body,
+    color: theme.colors.textMuted,
   },
   errorText: {
-    fontSize: 16,
-    color: '#c00',
+    ...theme.typography.body,
+    color: theme.colors.error,
   },
 });
+

@@ -7,6 +7,8 @@ import { calculateHourlyWage } from '../lib/calc';
 import { formatMoney } from '../lib/format';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { Card } from '../components/Card';
+import { theme } from '../constants/theme';
 import { t } from '../i18n';
 
 export default function HomeScreen() {
@@ -18,7 +20,7 @@ export default function HomeScreen() {
 
   const handleCalculate = async () => {
     const priceNum = parseFloat(price.trim());
-    
+
     if (!price || isNaN(priceNum) || priceNum <= 0) {
       Alert.alert(t('error.invalidPrice'), t('error.invalidPriceMessage'));
       return;
@@ -79,23 +81,26 @@ export default function HomeScreen() {
   if (profileLoading) {
     return (
       <Screen style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#007AFF" />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
-          <Text style={styles.title}>{t('home.title')}</Text>
-          
-          <View style={styles.hourlyWageContainer}>
-            <Text style={styles.hourlyWageLabel}>{t('home.hourlyWage')}</Text>
-            <Text style={styles.hourlyWageValue}>{hourlyWageDisplay}</Text>
+          {/* Hero Section */}
+          <View style={styles.heroSection}>
+            <Text style={styles.title}>{t('home.title')}</Text>
+            <View style={styles.hourlyWageContainer}>
+              <Text style={styles.hourlyWageLabel}>{t('home.hourlyWage')}</Text>
+              <Text style={styles.hourlyWageValue}>{hourlyWageDisplay}</Text>
+            </View>
           </View>
 
-          <View style={styles.inputContainer}>
+          {/* Price Input Card */}
+          <Card style={styles.inputCard}>
             <Text style={styles.label}>{t('home.enterPrice')} ({currency})</Text>
             <TextInput
               style={styles.input}
@@ -103,18 +108,18 @@ export default function HomeScreen() {
               onChangeText={setPrice}
               placeholder="0.00"
               keyboardType="decimal-pad"
-              placeholderTextColor="#999"
+              placeholderTextColor={theme.colors.textMuted}
             />
-          </View>
+            <PrimaryButton
+              title={t('home.calculate')}
+              onPress={handleCalculate}
+              loading={isCalculating}
+              disabled={!price.trim()}
+              style={styles.calculateButton}
+            />
+          </Card>
 
-          <PrimaryButton
-            title={t('home.calculate')}
-            onPress={handleCalculate}
-            loading={isCalculating}
-            disabled={!price.trim()}
-            style={styles.calculateButton}
-          />
-
+          {/* Navigation Links */}
           <View style={styles.linksContainer}>
             <TouchableOpacity onPress={handleOpenProfile} style={styles.link}>
               <Text style={styles.linkText}>{t('home.configureProfile')}</Text>
@@ -130,76 +135,78 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: theme.colors.background,
+  },
   centerContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: theme.colors.background,
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingVertical: 32,
+    paddingVertical: theme.spacing.xl,
   },
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 24,
+    gap: theme.spacing.lg,
+  },
+  heroSection: {
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    marginBottom: theme.spacing.sm,
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 8,
+    ...theme.typography.h1,
+    color: theme.colors.text,
     textAlign: 'center',
-    color: '#000',
   },
   hourlyWageContainer: {
     alignItems: 'center',
-    gap: 4,
-    marginBottom: 8,
+    gap: theme.spacing.xs,
   },
   hourlyWageLabel: {
-    fontSize: 14,
-    color: '#666',
+    ...theme.typography.caption,
+    color: theme.colors.textSecondary,
   },
   hourlyWageValue: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#007AFF',
+    ...theme.typography.h2,
+    color: theme.colors.primary,
   },
-  inputContainer: {
+  inputCard: {
     width: '100%',
-    maxWidth: 300,
-    gap: 8,
+    maxWidth: 340,
+    gap: theme.spacing.md,
   },
   label: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#000',
+    ...theme.typography.label,
+    color: theme.colors.textSecondary,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 16,
-    fontSize: 18,
-    backgroundColor: '#f9f9f9',
-    color: '#000',
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.sm,
+    padding: theme.spacing.md,
+    ...theme.typography.h3,
+    backgroundColor: theme.colors.surfaceLight,
+    color: theme.colors.text,
   },
   calculateButton: {
-    width: '100%',
-    maxWidth: 300,
+    marginTop: theme.spacing.sm,
   },
   linksContainer: {
     flexDirection: 'row',
-    gap: 24,
-    marginTop: 8,
+    gap: theme.spacing.lg,
+    marginTop: theme.spacing.sm,
   },
   link: {
-    padding: 12,
+    padding: theme.spacing.sm,
   },
   linkText: {
-    fontSize: 16,
-    color: '#007AFF',
-    textDecorationLine: 'underline',
+    ...theme.typography.body,
+    color: theme.colors.primaryLight,
   },
 });

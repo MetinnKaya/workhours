@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { theme } from '../constants/theme';
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -8,7 +9,7 @@ interface ScreenProps {
 }
 
 /**
- * Optional layout wrapper component for consistent screen padding
+ * Layout wrapper component for consistent screen padding and safe area handling
  */
 export function Screen({ children, style }: ScreenProps) {
   const insets = useSafeAreaInsets();
@@ -32,7 +33,7 @@ export function Screen({ children, style }: ScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 16,
-    backgroundColor: '#fff',
+    paddingHorizontal: theme.spacing.md,
+    backgroundColor: theme.colors.white, // Keep light for now, switch to dark in screen upgrades
   },
 });
