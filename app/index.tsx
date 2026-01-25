@@ -9,8 +9,25 @@ import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { Card } from '../components/Card';
 import { theme } from '../constants/theme';
-import { t } from '../i18n';
+import { t, i18n } from '../i18n';
 import { useLanguage } from '../context/LanguageContext';
+
+/* TEMPORARY DEBUG COMPONENT */
+function DebugI18n() {
+  const { language } = useLanguage();
+  const titleTr = i18n.translations['tr']?.['home.title'];
+  const currentTitle = t('home.title');
+
+  return (
+    <Card style={{ marginTop: 20, backgroundColor: '#333' }}>
+      <Text style={{ color: 'yellow', fontWeight: 'bold' }}>DEBUG INFO</Text>
+      <Text style={{ color: 'white' }}>Context Language: {language}</Text>
+      <Text style={{ color: 'white' }}>i18n.locale: {i18n.locale}</Text>
+      <Text style={{ color: 'white' }}>TR Raw: {titleTr}</Text>
+      <Text style={{ color: 'white' }}>Current t(): {currentTitle}</Text>
+    </Card>
+  );
+}
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -130,6 +147,8 @@ export default function HomeScreen() {
               <Text style={styles.linkText}>{t('home.history')}</Text>
             </TouchableOpacity>
           </View>
+
+          <DebugI18n />
         </View>
       </ScrollView>
     </Screen>

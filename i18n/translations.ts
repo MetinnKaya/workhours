@@ -7,7 +7,7 @@ export const translations = {
     'home.calculate': 'Calculate',
     'home.configureProfile': '⚙️ Configure Profile',
     'home.history': '📜 History',
-    
+
     // Profile screen
     'profile.title': 'Profile Settings',
     'profile.salaryType': 'Salary Type',
@@ -24,7 +24,7 @@ export const translations = {
     'profile.language.turkish': 'Türkçe',
     'profile.language.english': 'English',
     'profile.language.german': 'Deutsch',
-    
+
     // Result screen
     'result.workTime': 'Work Time',
     'result.hours': 'hours',
@@ -34,7 +34,7 @@ export const translations = {
     'result.back': 'Back',
     'result.viewHistory': '📜 View History',
     'result.error': 'Error',
-    
+
     // History screen
     'history.title': 'History',
     'history.clearAll': 'Clear All',
@@ -42,13 +42,13 @@ export const translations = {
     'history.deleteItem': 'Delete Item',
     'history.deleteConfirm': 'Are you sure you want to delete this item?',
     'history.clearConfirm': 'Are you sure you want to delete all history?',
-    
+
     // Common
     'common.cancel': 'Cancel',
     'common.delete': 'Delete',
     'common.error': 'Error',
     'common.loading': 'Loading...',
-    
+
     // Errors
     'error.invalidPrice': 'Invalid Price',
     'error.invalidPriceMessage': 'Please enter a valid price greater than zero.',
@@ -64,13 +64,13 @@ export const translations = {
   },
   tr: {
     // Home screen
-    'home.title': 'Çalışma Saati Hesaplayıcı',
+    'home.title': 'Kaç Saat kölelik yapmalısın?',
     'home.hourlyWage': 'Mevcut Saatlik Ücret:',
     'home.enterPrice': 'Fiyat Girin',
     'home.calculate': 'Hesapla',
     'home.configureProfile': '⚙️ Profili Yapılandır',
     'home.history': '📜 Geçmiş',
-    
+
     // Profile screen
     'profile.title': 'Profil Ayarları',
     'profile.salaryType': 'Maaş Türü',
@@ -87,7 +87,7 @@ export const translations = {
     'profile.language.turkish': 'Türkçe',
     'profile.language.english': 'English',
     'profile.language.german': 'Deutsch',
-    
+
     // Result screen
     'result.workTime': 'Çalışma Süresi',
     'result.hours': 'saat',
@@ -97,7 +97,7 @@ export const translations = {
     'result.back': 'Geri',
     'result.viewHistory': '📜 Geçmişi Görüntüle',
     'result.error': 'Hata',
-    
+
     // History screen
     'history.title': 'Geçmiş',
     'history.clearAll': 'Tümünü Temizle',
@@ -105,13 +105,13 @@ export const translations = {
     'history.deleteItem': 'Öğeyi Sil',
     'history.deleteConfirm': 'Bu öğeyi silmek istediğinize emin misiniz?',
     'history.clearConfirm': 'Tüm geçmişi silmek istediğinize emin misiniz?',
-    
+
     // Common
     'common.cancel': 'İptal',
     'common.delete': 'Sil',
     'common.error': 'Hata',
     'common.loading': 'Yükleniyor...',
-    
+
     // Errors
     'error.invalidPrice': 'Geçersiz Fiyat',
     'error.invalidPriceMessage': 'Lütfen sıfırdan büyük geçerli bir fiyat girin.',
@@ -133,7 +133,7 @@ export const translations = {
     'home.calculate': 'Berechnen',
     'home.configureProfile': '⚙️ Profil konfigurieren',
     'home.history': '📜 Verlauf',
-    
+
     // Profile screen
     'profile.title': 'Profileinstellungen',
     'profile.salaryType': 'Gehaltstyp',
@@ -150,7 +150,7 @@ export const translations = {
     'profile.language.turkish': 'Türkçe',
     'profile.language.english': 'English',
     'profile.language.german': 'Deutsch',
-    
+
     // Result screen
     'result.workTime': 'Arbeitszeit',
     'result.hours': 'Stunden',
@@ -160,7 +160,7 @@ export const translations = {
     'result.back': 'Zurück',
     'result.viewHistory': '📜 Verlauf anzeigen',
     'result.error': 'Fehler',
-    
+
     // History screen
     'history.title': 'Verlauf',
     'history.clearAll': 'Alle löschen',
@@ -168,13 +168,13 @@ export const translations = {
     'history.deleteItem': 'Element löschen',
     'history.deleteConfirm': 'Sind Sie sicher, dass Sie dieses Element löschen möchten?',
     'history.clearConfirm': 'Sind Sie sicher, dass Sie den gesamten Verlauf löschen möchten?',
-    
+
     // Common
     'common.cancel': 'Abbrechen',
     'common.delete': 'Löschen',
     'common.error': 'Fehler',
     'common.loading': 'Laden...',
-    
+
     // Errors
     'error.invalidPrice': 'Ungültiger Preis',
     'error.invalidPriceMessage': 'Bitte geben Sie einen gültigen Preis größer als Null ein.',

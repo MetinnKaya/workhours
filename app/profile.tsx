@@ -10,7 +10,7 @@ import { SUPPORTED_CURRENCIES } from '../constants/defaults';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { theme } from '../constants/theme';
-import { t } from '../i18n';
+import { t, i18n } from '../i18n';
 import { useLanguage } from '../context/LanguageContext';
 
 const profileSchema = z.object({
@@ -53,6 +53,8 @@ export default function ProfileScreen() {
   const handleLanguageChange = async (lang: 'tr' | 'en' | 'de') => {
     try {
       await setLanguage(lang);
+      // DEBUG: Removable log to verify language switch
+      console.log(`Language changed to ${lang}, i18n.locale is ${i18n.locale}`);
     } catch (error) {
       Alert.alert(t('common.error'), error instanceof Error ? error.message : 'Failed to change language');
     }

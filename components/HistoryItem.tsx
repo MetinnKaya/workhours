@@ -4,6 +4,7 @@ import type { ScanItem } from '../types/app';
 import { formatMoney } from '../lib/format';
 import { theme } from '../constants/theme';
 import { t } from '../i18n';
+import { useLanguage } from '../context/LanguageContext';
 
 interface HistoryItemProps {
   item: ScanItem;
@@ -29,6 +30,7 @@ function formatDate(isoString: string): string {
 }
 
 export function HistoryItem({ item, onDelete }: HistoryItemProps) {
+  const { language } = useLanguage();
   const dateStr = formatDate(item.createdAt);
 
   return (

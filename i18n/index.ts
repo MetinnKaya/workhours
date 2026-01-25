@@ -9,9 +9,10 @@ const STORAGE_KEY = 'APP_LANGUAGE';
 const i18n = new I18n(translations);
 i18n.enableFallback = true;
 i18n.defaultLocale = 'en';
+// Disable dot splitting because translations.ts uses flat keys (e.g. 'home.title')
+i18n.defaultSeparator = '/';
 
-// Handle missing translations gracefully - return key instead of error
-i18n.missingBehavior = 'guess';
+// Handle missing translations gracefully - default behavior is usually enough
 
 /**
  * Get default language from device locale
