@@ -7,6 +7,7 @@ export const translations = {
     'home.calculate': 'Calculate',
     'home.configureProfile': '⚙️ Configure Profile',
     'home.history': '📜 History',
+    'home.scanReceipt': '📷 Scan Receipt',
 
     // Profile screen
     'profile.title': 'Profile Settings',
@@ -48,6 +49,18 @@ export const translations = {
     'common.delete': 'Delete',
     'common.error': 'Error',
     'common.loading': 'Loading...',
+    'common.back': 'Back',
+
+    // Scan screen
+    'scan.title': 'Scan Receipt',
+    'scan.subtitle': 'Take a photo of your receipt to extract the price',
+    'scan.noImageSelected': 'No image selected',
+    'scan.extractedPrice': 'Extracted Price:',
+    'scan.useThisPrice': 'Use This Price',
+    'scan.scanReceipt': 'Take Photo / Select Image',
+    'scan.comingSoon': 'Coming Soon',
+    'scan.mlKitPlaceholder': 'ML Kit text recognition will be integrated here.',
+    'scan.scanFailed': 'Failed to scan receipt',
 
     // Errors
     'error.invalidPrice': 'Invalid Price',
@@ -70,6 +83,7 @@ export const translations = {
     'home.calculate': 'Hesapla',
     'home.configureProfile': '⚙️ Profili Yapılandır',
     'home.history': '📜 Geçmiş',
+    'home.scanReceipt': '📷 Fiş Tara',
 
     // Profile screen
     'profile.title': 'Profil Ayarları',
@@ -111,6 +125,18 @@ export const translations = {
     'common.delete': 'Sil',
     'common.error': 'Hata',
     'common.loading': 'Yükleniyor...',
+    'common.back': 'Geri',
+
+    // Scan screen
+    'scan.title': 'Fiş Tara',
+    'scan.subtitle': 'Fiyatı çıkarmak için fişinizin fotoğrafını çekin',
+    'scan.noImageSelected': 'Resim seçilmedi',
+    'scan.extractedPrice': 'Çıkarılan Fiyat:',
+    'scan.useThisPrice': 'Bu Fiyatı Kullan',
+    'scan.scanReceipt': 'Fotoğraf Çek / Resim Seç',
+    'scan.comingSoon': 'Çok Yakında',
+    'scan.mlKitPlaceholder': 'ML Kit metin tanıma buraya entegre edilecek.',
+    'scan.scanFailed': 'Fiş tarama başarısız',
 
     // Errors
     'error.invalidPrice': 'Geçersiz Fiyat',
@@ -133,6 +159,7 @@ export const translations = {
     'home.calculate': 'Berechnen',
     'home.configureProfile': '⚙️ Profil konfigurieren',
     'home.history': '📜 Verlauf',
+    'home.scanReceipt': '📷 Beleg scannen',
 
     // Profile screen
     'profile.title': 'Profileinstellungen',
@@ -174,6 +201,18 @@ export const translations = {
     'common.delete': 'Löschen',
     'common.error': 'Fehler',
     'common.loading': 'Laden...',
+    'common.back': 'Zurück',
+
+    // Scan screen
+    'scan.title': 'Beleg scannen',
+    'scan.subtitle': 'Machen Sie ein Foto Ihres Belegs, um den Preis zu extrahieren',
+    'scan.noImageSelected': 'Kein Bild ausgewählt',
+    'scan.extractedPrice': 'Extrahierter Preis:',
+    'scan.useThisPrice': 'Diesen Preis verwenden',
+    'scan.scanReceipt': 'Foto aufnehmen / Bild auswählen',
+    'scan.comingSoon': 'Demnächst',
+    'scan.mlKitPlaceholder': 'ML Kit Texterkennung wird hier integriert.',
+    'scan.scanFailed': 'Beleg scannen fehlgeschlagen',
 
     // Errors
     'error.invalidPrice': 'Ungültiger Preis',

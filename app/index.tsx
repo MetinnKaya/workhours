@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { useProfile } from '../hooks/useProfile';
 import { useHistory } from '../hooks/useHistory';
 import { calculateHourlyWage } from '../lib/calc';
@@ -9,33 +10,45 @@ import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { Card } from '../components/Card';
 import { theme } from '../constants/theme';
-import { t, i18n } from '../i18n';
+import { t } from '../i18n';
 import { useLanguage } from '../context/LanguageContext';
-
-/* TEMPORARY DEBUG COMPONENT */
-function DebugI18n() {
-  const { language } = useLanguage();
-  const titleTr = i18n.translations['tr']?.['home.title'];
-  const currentTitle = t('home.title');
-
-  return (
-    <Card style={{ marginTop: 20, backgroundColor: '#333' }}>
-      <Text style={{ color: 'yellow', fontWeight: 'bold' }}>DEBUG INFO</Text>
-      <Text style={{ color: 'white' }}>Context Language: {language}</Text>
-      <Text style={{ color: 'white' }}>i18n.locale: {i18n.locale}</Text>
-      <Text style={{ color: 'white' }}>TR Raw: {titleTr}</Text>
-      <Text style={{ color: 'white' }}>Current t(): {currentTitle}</Text>
-    </Card>
-  );
-}
+import { getProfile } from '../lib/storage';
+import type { Profile } from '../types/app';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { profile, loading: profileLoading } = useProfile();
+  const { profile: initialProfile, loading: profileLoading } = useProfile();
   const { addScan } = useHistory();
   const [price, setPrice] = useState('');
   const [isCalculating, setIsCalculating] = useState(false);
   const { language } = useLanguage();
+
+  // Local state for profile to allow refresh on focus
+  const [profile, setProfile] = useState<Profile>(initialProfile);
+
+  // Re-fetch profile from AsyncStorage every time the screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      let isMounted = true;
+
+      async function refreshProfile() {
+        try {
+          const freshProfile = await getProfile();
+          if (isMounted) {
+            setProfile(freshProfile);
+          }
+        } catch (error) {
+          console.warn('Failed to refresh profile:', error);
+        }
+      }
+
+      refreshProfile();
+
+      return () => {
+        isMounted = false;
+      };
+    }, [])
+  );
 
   const handleCalculate = async () => {
     const priceNum = parseFloat(price.trim());
@@ -47,7 +60,6 @@ export default function HomeScreen() {
 
     try {
       setIsCalculating(true);
-      // Validate profile has valid hourly wage
       const hourlyWage = calculateHourlyWage(profile);
       if (hourlyWage <= 0 || !Number.isFinite(hourlyWage)) {
         Alert.alert(
@@ -57,15 +69,12 @@ export default function HomeScreen() {
         return;
       }
 
-      // Add to history (only if validation passes)
       try {
         await addScan(priceNum, profile.currency, profile);
       } catch (historyError) {
-        // Log error but don't block navigation
         console.warn('Failed to add to history:', historyError);
       }
 
-      // Navigate to result screen with price as route param
       router.push(`/result?price=${priceNum}`);
     } catch (error) {
       Alert.alert(
@@ -83,6 +92,10 @@ export default function HomeScreen() {
 
   const handleOpenHistory = () => {
     router.push('/history');
+  };
+
+  const handleScanReceipt = () => {
+    router.push('/scan');
   };
 
   // Calculate hourly wage for display
@@ -138,6 +151,13 @@ export default function HomeScreen() {
             />
           </Card>
 
+          {/* Scan Receipt Button */}
+          <PrimaryButton
+            title={t('home.scanReceipt')}
+            onPress={handleScanReceipt}
+            style={styles.scanButton}
+          />
+
           {/* Navigation Links */}
           <View style={styles.linksContainer}>
             <TouchableOpacity onPress={handleOpenProfile} style={styles.link}>
@@ -147,8 +167,6 @@ export default function HomeScreen() {
               <Text style={styles.linkText}>{t('home.history')}</Text>
             </TouchableOpacity>
           </View>
-
-          <DebugI18n />
         </View>
       </ScrollView>
     </Screen>
@@ -217,6 +235,10 @@ const styles = StyleSheet.create({
   },
   calculateButton: {
     marginTop: theme.spacing.sm,
+  },
+  scanButton: {
+    width: '100%',
+    maxWidth: 340,
   },
   linksContainer: {
     flexDirection: 'row',
