@@ -4,7 +4,7 @@ import TextRecognition, { TextElement, TextLine, TextBlock } from '@react-native
  * OCR Service — v5 (Advanced Spatial & Element-Level Parsing)
  *
  * MODE A — RECEIPT  : fuzzy keyword matching, element-level price isolation,
- *                     aggressive OCR character auto-correction.
+*                     aggressive OCR character auto-correction.
  * MODE B — PRICE TAG: element-level bounding-box ranking + spatial proximity
  *                     merging to reunite integer and cents parts.
  */
@@ -18,6 +18,7 @@ export interface OcrResult {
     rawText: string;
     cleanedText: string;
     extractedPrice: number | null;
+    detectedCurrency: string | null;   // 'EUR' | 'USD' | 'GBP' | 'TRY' | null
     confidence: 'high' | 'medium' | 'low';
     mode: 'receipt' | 'price-tag' | 'unknown';
     matchedKeyword?: string;
@@ -29,9 +30,41 @@ export interface OcrResult {
 // ---------------------------------------------------------------------------
 
 const FUZZY_TOTAL_KEYWORDS = [
-    'TOPLA', 'GENEL TOP', 'GRAND TOT', 'NET TOT', 'NET TOP',
-    'ODENE', 'ÖDENECE', 'TUTAR', 'AMOUNT', 'PAYMENT', 'KART', 'ÖDEME',
+    // Turkish
+    'TOPLA', 'GENEL TOP', 'NET TOP', 'ODENE', 'ÖDENECE', 'TUTAR', 'KART', 'ÖDEME',
+    // English
+    'GRAND TOT', 'NET TOT', 'AMOUNT', 'PAYMENT',
+    // German
+    'SUMME',      // Gesamtsumme, Endsumme
+    'SUMM',       // fuzzy prefix
+    'SUWKE',      // ML Kit typo: SUMME → SUWKE
+    'SUNNE',      // ML Kit typo: SUMME → SUNNE
+    'GESAMT',     // Gesamtbetrag, Gesamtsumme
+    'BETRAG',     // Endbetrag, Rechnungsbetrag
+    'ENDSUMME',
+    'BRUTTO',     // Brutto-Betrag
+    'BRUITO',     // ML Kit typo: BRUTTO → BRUITO
+    'NETTO',      // Receipt-mode anchor (Netto-Betrag satırı her fişte bulunur)
+    'ZU ZAHLEN',  // "Zu zahlen" = ödenecek tutar
 ];
+
+// ---------------------------------------------------------------------------
+// CURRENCY DETECTION
+// ---------------------------------------------------------------------------
+
+/**
+ * Detect currency from raw/cleaned OCR text.
+ * Priority: EUR > USD > GBP > TRY (TRY last since ₺/TL are common on Turkish receipts).
+ */
+function detectCurrency(text: string): string | null {
+    if (/€|\bEUR\b/i.test(text)) return 'EUR';
+    if (/\$|\bUSD\b/i.test(text)) return 'USD';
+    if (/£|\bGBP\b/i.test(text)) return 'GBP';
+    if (/₺|\bTRY\b|\bTL\b/i.test(text)) return 'TRY';
+    return null;
+}
+
+// (itemName extraction removed)
 
 const EXCLUDE_KEYWORDS = [
     'KDV', 'VAT', 'TAX', 'VERGİ', 'ARA TOP', 'SUBTOTAL',
@@ -319,13 +352,17 @@ export async function recognizeReceiptText(imageUri: string): Promise<OcrResult>
             if (sameLineKw.length > 0) {
                 const winner = sameLineKw[sameLineKw.length - 1];
                 console.log(`\n✅ [A1] Same-line keyword "${winner.kwOnLine}" → ${winner.price.toFixed(2)}`);
-                return { success: true, rawText, cleanedText, mode: 'receipt', extractedPrice: winner.price, confidence: 'high', matchedKeyword: winner.kwOnLine ?? undefined, selectionReason: `Same-line keyword: "${winner.kwOnLine}"` };
+                const currency = detectCurrency(cleanedText);
+                console.log(`💱 Currency: ${currency ?? 'none'}`);
+                return { success: true, rawText, cleanedText, mode: 'receipt', extractedPrice: winner.price, detectedCurrency: currency, confidence: 'high', matchedKeyword: winner.kwOnLine ?? undefined, selectionReason: `Same-line keyword: "${winner.kwOnLine}"` };
             }
 
             // A2: column layout → largest
             const winner = candidates.reduce((b, c) => c.price > b.price ? c : b, candidates[0]);
             console.log(`\n✅ [A2] Column layout (kw="${foundKeyword}" elsewhere) → largest: ${winner.price.toFixed(2)}`);
-            return { success: true, rawText, cleanedText, mode: 'receipt', extractedPrice: winner.price, confidence: 'high', matchedKeyword: foundKeyword, selectionReason: `Column-aware: keyword "${foundKeyword}"; largest decimal selected` };
+            const currencyA2 = detectCurrency(cleanedText);
+            console.log(`💱 Currency: ${currencyA2 ?? 'none'}`);
+            return { success: true, rawText, cleanedText, mode: 'receipt', extractedPrice: winner.price, detectedCurrency: currencyA2, confidence: 'high', matchedKeyword: foundKeyword, selectionReason: `Column-aware: keyword "${foundKeyword}"; largest decimal selected` };
         }
 
         // ════════════════════════════════════════════════════════════════
@@ -369,6 +406,29 @@ export async function recognizeReceiptText(imageUri: string): Promise<OcrResult>
 
         console.log(`\n🔎 MAIN ELEMENT: "${mainEl.text}" → corrected="${mainCorrected}" → value=${mainValue.toFixed(2)}`);
 
+        // ── STRICT CONFIDENCE FILTER ────────────────────────────────────
+        // A price-tag number is only valid if it meets at least one of:
+        //   (a) Has a clear decimal part (26.95, 14,50)
+        //   (b) Currency symbol appears anywhere in the full text
+        //   (c) A price-tag keyword appears anywhere in the full text
+        const CURRENCY_PATTERN = /[₺€$£]|\bTL\b|\bEUR\b|\bUSD\b|\bkr\b/i;
+        const PRICE_TAG_WORDS = /\bFIYAT\b|\bPRICE\b|\bADET\b|\bSTK\b|\bUCRET\b|\bÜCRET\b/i;
+
+        const hasDecimal = /[.,]\d{1,2}$/.test(mainStripped.replace(/\s/g, ''));
+        const hasCurrencySign = CURRENCY_PATTERN.test(cleanedText);
+        const hasPriceWord = PRICE_TAG_WORDS.test(cleanedText);
+
+        console.log(`\n🛡️  STRICT FILTER:`);
+        console.log(`   hasDecimal=${hasDecimal}  hasCurrencySign=${hasCurrencySign}  hasPriceWord=${hasPriceWord}`);
+
+        if (!hasDecimal && !hasCurrencySign && !hasPriceWord) {
+            console.log('   ❌ REJECTED — flat integer with no currency/price context. Likely not a price tag.');
+            console.log('╚══════════════════════════════════════════╝\n');
+            return failure(rawText, cleanedText);
+        }
+        console.log('   ✅ Passed — proceeding with price extraction.');
+        // ────────────────────────────────────────────────────────────────
+
         // Proximity search for cents fragment
         const centsEl = findProximityCents(mainEl, allElements);
 
@@ -377,23 +437,26 @@ export async function recognizeReceiptText(imageUri: string): Promise<OcrResult>
             const centsDigits = centsCorrected.replace(/[^0-9]/g, '').padStart(2, '0').slice(0, 2);
             console.log(`\n🔗 PROXIMITY CENTS FOUND: "${centsEl.text}" → corrected="${centsCorrected}" → digits="${centsDigits}" (gap=${centsEl.frameLeft - mainEl.frameRight}px)`);
 
-            // Merge: take integer part of mainValue + cents
             const intPart = Math.floor(mainValue);
             const merged = parseFloat(`${intPart}.${centsDigits}`);
             console.log(`\n✅ [B-MERGED] ${intPart} + ,${centsDigits} → ${merged.toFixed(2)}`);
+            const currencyB1 = detectCurrency(cleanedText);
+            console.log(`💱 Currency: ${currencyB1 ?? 'none'}`);
 
             return {
                 success: true, rawText, cleanedText, mode: 'price-tag',
-                extractedPrice: merged, confidence: 'high',
+                extractedPrice: merged, detectedCurrency: currencyB1, confidence: 'high',
                 selectionReason: `Spatial merge: tallest element (h=${mainEl.frameHeight}px) + proximity cents "${centsEl.text}"`,
             };
         }
 
-        // No cents — use main value as-is
         console.log(`\n✅ [B-SOLO] No cents element nearby → ${mainValue.toFixed(2)}`);
+        const currencyB2 = detectCurrency(cleanedText);
+        console.log(`💱 Currency: ${currencyB2 ?? 'none'}`);
         return {
             success: true, rawText, cleanedText, mode: 'price-tag',
-            extractedPrice: mainValue, confidence: mainValue % 1 === 0 ? 'medium' : 'high',
+            extractedPrice: mainValue, detectedCurrency: currencyB2,
+            confidence: mainValue % 1 === 0 ? 'medium' : 'high',
             selectionReason: `Tallest element (h=${mainEl.frameHeight}px): "${mainEl.text}" → ${mainValue.toFixed(2)}`,
         };
 
@@ -409,7 +472,7 @@ export async function recognizeReceiptText(imageUri: string): Promise<OcrResult>
 
 function failure(rawText: string, cleanedText: string): OcrResult {
     console.log('╚══════════════════════════════════════════╝\n');
-    return { success: false, rawText, cleanedText, extractedPrice: null, confidence: 'low', mode: 'unknown' };
+    return { success: false, rawText, cleanedText, extractedPrice: null, detectedCurrency: null, confidence: 'low', mode: 'unknown' };
 }
 
 export function formatExtractedPrice(price: number): string {

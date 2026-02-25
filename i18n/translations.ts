@@ -35,6 +35,9 @@ export const translations = {
     'result.back': 'Back',
     'result.viewHistory': '📜 View History',
     'result.error': 'Error',
+    'result.hook0': 'Is it really worth spending {{time}} of your life on this?',
+    'result.hook1': '{{time}} of hard work — all for this purchase?',
+    'result.hook2': 'You are sacrificing {{time}} of your life for this...',
 
     // History screen
     'history.title': 'History',
@@ -50,6 +53,7 @@ export const translations = {
     'common.error': 'Error',
     'common.loading': 'Loading...',
     'common.back': 'Back',
+    'common.ok': 'OK',
 
     // Scan screen
     'scan.title': 'Scan Receipt',
@@ -79,6 +83,19 @@ export const translations = {
     'scan.confidence.high': 'High',
     'scan.confidence.medium': 'Medium',
     'scan.confidence.low': 'Low',
+    'scan.cameraPermissionTitle': 'Camera Access Required',
+    'scan.cameraPermissionBody': 'Please allow camera access to scan receipts and price tags directly.',
+    'scan.grantPermission': 'Allow Camera',
+    'scan.gallery': 'Gallery',
+    'scan.modeReceipt': 'Receipt',
+    'scan.modePriceTag': 'Price Tag',
+    'scan.noPriceFound': 'No Price Found',
+    'scan.noPriceFoundHint': 'No valid price could be detected. Please move closer and make sure the price is clearly visible.',
+    'scan.converting': 'Converting currency...',
+    'scan.scanned': 'scanned',
+    'scan.conversionFailed': 'Live rate unavailable — using original price',
+    'scan.impactWithName': 'For {{name}}, you are spending {{hours}}h {{minutes}}m of your life. Is it worth it?',
+    'scan.impactNoName': 'For this item, you are spending {{hours}}h {{minutes}}m of your life. Is it worth it?',
 
     // Errors
     'error.invalidPrice': 'Invalid Price',
@@ -129,6 +146,9 @@ export const translations = {
     'result.back': 'Geri',
     'result.viewHistory': '📜 Geçmişi Görüntüle',
     'result.error': 'Hata',
+    'result.hook0': 'Bu alışveriş için ömründen tam {{time}} harcamaya gerçekten değer mi?',
+    'result.hook1': '{{time}} saatlik emeğini sadece bunun için mi vereceksin?',
+    'result.hook2': 'Hayatının {{time}} saatini bu harcama uğruna feda ediyorsun...',
 
     // History screen
     'history.title': 'Geçmiş',
@@ -144,6 +164,7 @@ export const translations = {
     'common.error': 'Hata',
     'common.loading': 'Yükleniyor...',
     'common.back': 'Geri',
+    'common.ok': 'Tamam',
 
     // Scan screen
     'scan.title': 'Fiş Tara',
@@ -173,6 +194,19 @@ export const translations = {
     'scan.confidence.high': 'Yüksek',
     'scan.confidence.medium': 'Orta',
     'scan.confidence.low': 'Düşük',
+    'scan.cameraPermissionTitle': 'Kamera İzni Gerekli',
+    'scan.cameraPermissionBody': 'Fiş ve fiyat etiketlerini doğrudan tarayabilmek için lütfen kamera iznine izin verin.',
+    'scan.grantPermission': 'Kameraya İzin Ver',
+    'scan.gallery': 'Galeri',
+    'scan.modeReceipt': 'Fiş',
+    'scan.modePriceTag': 'Fiyat Etiketi',
+    'scan.noPriceFound': 'Fiyat Bulunamadı',
+    'scan.noPriceFoundHint': 'Geçerli bir fiyat bulunamadı. Lütfen daha yakından çekin ve fiyatın net göründüğünden emin olun.',
+    'scan.converting': 'Döviz dönüştürülüyor...',
+    'scan.scanned': 'tarandı',
+    'scan.conversionFailed': 'Canlı kur alınamadı — orijinal fiyat kullanılıyor',
+    'scan.impactWithName': '{{name}} için ömüründen {{hours}} saat {{minutes}} dakika harcayacaksın. Değer mi?',
+    'scan.impactNoName': 'Bu ürün için ömüründen {{hours}} saat {{minutes}} dakika harcayacaksın. Değer mi?',
 
     // Errors
     'error.invalidPrice': 'Geçersiz Fiyat',
@@ -223,6 +257,9 @@ export const translations = {
     'result.back': 'Zurück',
     'result.viewHistory': '📜 Verlauf anzeigen',
     'result.error': 'Fehler',
+    'result.hook0': 'Ist es wirklich wert, {{time}} deines Lebens für diesen Kauf auszugeben?',
+    'result.hook1': '{{time}} harte Arbeit — alles nur dafür?',
+    'result.hook2': 'Du opferst {{time}} deines Lebens für diesen Einkauf...',
 
     // History screen
     'history.title': 'Verlauf',
@@ -238,6 +275,7 @@ export const translations = {
     'common.error': 'Fehler',
     'common.loading': 'Laden...',
     'common.back': 'Zurück',
+    'common.ok': 'OK',
 
     // Scan screen
     'scan.title': 'Beleg scannen',
@@ -267,6 +305,19 @@ export const translations = {
     'scan.confidence.high': 'Hoch',
     'scan.confidence.medium': 'Mittel',
     'scan.confidence.low': 'Niedrig',
+    'scan.cameraPermissionTitle': 'Kamerazugriff erforderlich',
+    'scan.cameraPermissionBody': 'Bitte erlauben Sie den Kamerazugriff, um Belege und Preisschilder direkt zu scannen.',
+    'scan.grantPermission': 'Kamera erlauben',
+    'scan.gallery': 'Galerie',
+    'scan.modeReceipt': 'Beleg',
+    'scan.modePriceTag': 'Preisschild',
+    'scan.noPriceFound': 'Kein Preis gefunden',
+    'scan.noPriceFoundHint': 'Es konnte kein gültiger Preis erkannt werden. Bitte näher heranrücken und sicherstellen, dass der Preis klar sichtbar ist.',
+    'scan.converting': 'Währung wird umgerechnet...',
+    'scan.scanned': 'gescannt',
+    'scan.conversionFailed': 'Live-Kurs nicht verfügbar — Originalpreis wird verwendet',
+    'scan.impactWithName': 'Für {{name}} gibst du {{hours}} Std. {{minutes}} Min. deines Lebens aus. Löhnt es sich?',
+    'scan.impactNoName': 'Für dieses Produkt gibst du {{hours}} Std. {{minutes}} Min. deines Lebens aus. Löhnt es sich?',
 
     // Errors
     'error.invalidPrice': 'Ungültiger Preis',

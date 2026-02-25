@@ -1,124 +1,96 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Alert, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import { useProfile } from '../hooks/useProfile';
-import { computeWorkTime } from '../lib/calc';
-import { formatHoursMinutes, formatPercent } from '../lib/format';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+} from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Screen } from '../components/Screen';
 import { PrimaryButton } from '../components/PrimaryButton';
-import { Card } from '../components/Card';
 import { theme } from '../constants/theme';
 import { t } from '../i18n';
 import { useLanguage } from '../context/LanguageContext';
+import { getProfile } from '../lib/storage';
+import { computeWorkTime } from '../lib/calc';
+import type { Profile } from '../types/app';
 
 export default function ResultScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams();
-  const { profile, loading: profileLoading } = useProfile();
   const { language } = useLanguage();
-  const [result, setResult] = useState<{
-    hours: number;
-    minutes: number;
-    workDays: number;
-    monthlyIncomePercent: number;
-  } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ price: string }>();
+
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const price = parseFloat(params.price ?? '0');
+  const isValidPrice = Number.isFinite(price) && price > 0;
+  const randomIndex = React.useMemo(() => Math.floor(Math.random() * 3), []);
 
   useEffect(() => {
-    const priceParam = params.price;
-
-    if (!priceParam) {
-      setError(t('error.priceMissing'));
-      return;
-    }
-
-    const price = typeof priceParam === 'string' ? parseFloat(priceParam) : Number(priceParam);
-
-    if (!profile || profileLoading) {
-      return;
-    }
-
-    try {
-      if (isNaN(price) || price <= 0) {
-        setError(t('error.invalidPriceGeneric'));
-        return;
+    (async () => {
+      try {
+        const p = await getProfile();
+        setProfile(p);
+      } catch (e) {
+        console.warn('Result screen: failed to load profile', e);
+      } finally {
+        setLoading(false);
       }
+    })();
+  }, []);
 
-      const calculated = computeWorkTime(price, profile);
-      setResult(calculated);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('error.calculateFailed'));
-    }
-  }, [params.price, profile, profileLoading]);
-
-  const handleBack = () => {
-    router.back();
-  };
-
-  const handleOpenHistory = () => {
-    router.push('/history');
-  };
-
-  if (profileLoading) {
+  if (loading) {
     return (
-      <Screen style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+      <Screen style={styles.screen}>
+        <ActivityIndicator size="large" color="#E53935" />
       </Screen>
     );
   }
 
-  if (error) {
+  if (!isValidPrice) {
     return (
       <Screen style={styles.screen}>
-        <View style={styles.centerContainer}>
-          <Card style={styles.errorCard}>
-            <Text style={styles.errorTitle}>{t('result.error')}</Text>
-            <Text style={styles.errorText}>{error}</Text>
-            <PrimaryButton title={t('result.back')} onPress={handleBack} style={styles.backButton} />
-          </Card>
+        <View style={styles.centerFill}>
+          <Text style={styles.errorText}>{t('result.error')}</Text>
+          <TouchableOpacity onPress={() => router.back()} style={styles.ghostBtn}>
+            <Text style={styles.ghostBtnText}>{t('common.back')}</Text>
+          </TouchableOpacity>
         </View>
       </Screen>
     );
   }
 
-  if (!result) {
-    return (
-      <Screen style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-      </Screen>
-    );
-  }
+  const workTime = profile
+    ? (() => { try { return computeWorkTime(price, profile); } catch { return null; } })()
+    : null;
 
-  const workDaysRounded = Math.round(result.workDays * 10) / 10; // Round to 1 decimal
+  const timeString = workTime
+    ? `${workTime.hours} ${t('result.hours')} ${workTime.minutes} ${t('result.minutes')}`
+    : '';
+
+  const dynamicMessage = timeString
+    ? t(`result.hook${randomIndex}` as any, { time: timeString })
+    : t('error.profileErrorMessage');
 
   return (
     <Screen style={styles.screen}>
-      <View style={styles.container}>
-        {/* Main Result Card */}
-        <Card style={styles.resultCard} elevated>
-          <Text style={styles.timeLabel}>{t('result.workTime')}</Text>
-          <Text style={styles.timeValue}>
-            {result.hours} <Text style={styles.timeUnit}>{t('result.hours')}</Text> {result.minutes} <Text style={styles.timeUnit}>{t('result.minutes')}</Text>
-          </Text>
+      {/* Centre stage — only the punchline */}
+      <View style={styles.centerFill}>
+        <Text style={styles.punchline}>{dynamicMessage}</Text>
+      </View>
 
-          <View style={styles.detailsContainer}>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailText}>{t('result.approxDays', { days: workDaysRounded })}</Text>
-            </View>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailText}>{t('result.monthlyIncome', { percent: formatPercent(result.monthlyIncomePercent) })}</Text>
-            </View>
-          </View>
-        </Card>
-
-        {/* Actions */}
-        <View style={styles.actions}>
-          <PrimaryButton title={t('result.back')} onPress={handleBack} style={styles.backButton} />
-          <TouchableOpacity onPress={handleOpenHistory} style={styles.historyLink}>
-            <Text style={styles.historyLinkText}>{t('result.viewHistory')}</Text>
-          </TouchableOpacity>
-        </View>
+      {/* Buttons pinned to bottom */}
+      <View style={styles.actions}>
+        <PrimaryButton
+          title={t('result.viewHistory')}
+          onPress={() => router.push('/history')}
+          style={styles.btn}
+        />
+        <TouchableOpacity onPress={() => router.back()} style={styles.ghostBtn}>
+          <Text style={styles.ghostBtnText}>{t('common.back')}</Text>
+        </TouchableOpacity>
       </View>
     </Screen>
   );
@@ -126,89 +98,47 @@ export default function ResultScreen() {
 
 const styles = StyleSheet.create({
   screen: {
+    flex: 1,
     backgroundColor: theme.colors.background,
+    paddingHorizontal: 28,
+    paddingBottom: 40,
   },
-  centerContainer: {
+  centerFill: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: theme.colors.background,
   },
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: theme.spacing.xl,
-    paddingVertical: theme.spacing.xl,
-  },
-  resultCard: {
-    width: '100%',
-    maxWidth: 360,
-    alignItems: 'center',
-    gap: theme.spacing.md,
-    paddingVertical: theme.spacing.xl,
-  },
-  timeLabel: {
-    ...theme.typography.body,
-    color: theme.colors.textSecondary,
-  },
-  timeValue: {
-    ...theme.typography.hero,
-    color: theme.colors.text,
+  punchline: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#E53935',
     textAlign: 'center',
-  },
-  timeUnit: {
-    ...theme.typography.h2,
-    color: theme.colors.textMuted,
-  },
-  detailsContainer: {
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    marginTop: theme.spacing.md,
-    paddingTop: theme.spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-    width: '100%',
-  },
-  detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  detailText: {
-    ...theme.typography.h3,
-    color: theme.colors.textSecondary,
-  },
-  actions: {
-    width: '100%',
-    maxWidth: 320,
-    gap: theme.spacing.sm,
-    alignItems: 'center',
-  },
-  backButton: {
-    width: '100%',
-  },
-  historyLink: {
-    padding: theme.spacing.sm,
-  },
-  historyLinkText: {
-    ...theme.typography.body,
-    color: theme.colors.primaryLight,
-  },
-  errorCard: {
-    alignItems: 'center',
-    gap: theme.spacing.md,
-    padding: theme.spacing.lg,
-    maxWidth: 320,
-  },
-  errorTitle: {
-    ...theme.typography.h2,
-    color: theme.colors.error,
+    lineHeight: 46,
+    paddingHorizontal: 8,
   },
   errorText: {
-    ...theme.typography.body,
+    fontSize: 20,
     color: theme.colors.textSecondary,
     textAlign: 'center',
+    marginBottom: 24,
+  },
+  actions: {
+    gap: theme.spacing.sm,
+  },
+  btn: {
+    width: '100%',
+  },
+  ghostBtn: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+  },
+  ghostBtnText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: theme.colors.textSecondary,
   },
 });
-
