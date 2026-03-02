@@ -287,115 +287,63 @@ export default function ScanScreen() {
     // ════════════════════════════════════════════════════════════════════
 
     if (ocrResult) {
+        // Build the dynamic hook message
+        const hookIndex = Math.floor(Math.random() * 3);
+        const timeString = workTimeResult
+            ? `${workTimeResult.hours} ${t('result.hours')} ${workTimeResult.minutes} ${t('result.minutes')}`
+            : '';
+        const dynamicMessage = (ocrResult.success && ocrResult.extractedPrice && timeString)
+            ? t(`scan.hooks.${hookIndex}` as any, { time: timeString })
+            : null;
+
         return (
-            <Screen style={styles.screen}>
-                <ScrollView contentContainerStyle={styles.scrollContent}>
-                    <View style={styles.resultContainer}>
+            <Screen style={styles.hookScreen}>
+                {/* ── Central punchline ── */}
+                <View style={styles.hookStage}>
+                    {dynamicMessage ? (
+                        <>
+                            {/* Price badge */}
+                            <View style={styles.hookPriceBadge}>
+                                <Text style={styles.hookPriceText}>
+                                    {formatMoney(
+                                        convertedPrice ?? ocrResult.extractedPrice ?? 0,
+                                        convertedPrice != null
+                                            ? (profile?.currency ?? 'TRY')
+                                            : ((ocrResult.detectedCurrency as CurrencyCode | null) ?? profile?.currency ?? 'TRY')
+                                    )}
+                                </Text>
+                            </View>
+                            {/* Punchline */}
+                            <Text style={styles.hookText}>{dynamicMessage}</Text>
+                        </>
+                    ) : (
+                        /* No price or no profile — soft fallback */
+                        <View style={styles.failCenter}>
+                            <Text style={styles.failIcon}>🔍</Text>
+                            <Text style={styles.failTitle}>{t('scan.noTextFound')}</Text>
+                            <Text style={styles.failBody}>{t('scan.tryAgain')}</Text>
+                        </View>
+                    )}
+                </View>
 
-                        {ocrResult.success && ocrResult.extractedPrice ? (
-                            <Card style={styles.resultCard}>
-                                {/* Mode badge */}
-                                <View style={[styles.modeBadge,
-                                ocrResult.mode === 'receipt' ? styles.modeBadgeReceipt : styles.modeBadgeTag
-                                ]}>
-                                    <Text style={styles.modeBadgeText}>
-                                        {ocrResult.mode === 'receipt' ? '🧾 ' + t('scan.modeReceipt') : '🏷️ ' + t('scan.modePriceTag')}
-                                    </Text>
-                                </View>
-
-                                <Text style={styles.resultLabel}>{t('scan.extractedPrice')}</Text>
-
-                                {/* Price display — original + converted if different currency */}
-                                {isConverting ? (
-                                    <View style={styles.convertingRow}>
-                                        <ActivityIndicator size="small" color={theme.colors.primary} />
-                                        <Text style={styles.convertingText}>{t('scan.converting')}</Text>
-                                    </View>
-                                ) : (
-                                    <View style={styles.priceBlock}>
-                                        <Text style={styles.resultValue}>
-                                            {formatMoney(
-                                                convertedPrice ?? ocrResult.extractedPrice,
-                                                convertedPrice != null
-                                                    ? (profile?.currency ?? 'TRY')
-                                                    : ((ocrResult.detectedCurrency as CurrencyCode | null) ?? profile?.currency ?? 'TRY')
-                                            )}
-                                        </Text>
-
-                                        {convertedPrice != null && ocrResult.detectedCurrency && (
-                                            <Text style={styles.originalPrice}>
-                                                ({formatMoney(ocrResult.extractedPrice, ocrResult.detectedCurrency as CurrencyCode)} {t('scan.scanned')})
-                                            </Text>
-                                        )}
-
-                                        {conversionFailed && (
-                                            <View style={styles.conversionWarn}>
-                                                <Text style={styles.conversionWarnText}>⚠️ {t('scan.conversionFailed')}</Text>
-                                            </View>
-                                        )}
-                                    </View>
-                                )}
-
-                                {ocrResult.matchedKeyword && (
-                                    <Text style={styles.kw}>
-                                        🔑 {t('scan.foundKeyword')}: {ocrResult.matchedKeyword}
-                                    </Text>
-                                )}
-
-                                <View style={[styles.confidencePill,
-                                ocrResult.confidence === 'high' ? styles.confidenceHigh
-                                    : ocrResult.confidence === 'medium' ? styles.confidenceMed
-                                        : styles.confidenceLow
-                                ]}>
-                                    <Text style={styles.confidenceText}>
-                                        {ocrResult.confidence === 'high' ? '✅' : ocrResult.confidence === 'medium' ? '⚠️' : '❓'}{' '}
-                                        {t(`scan.confidence.${ocrResult.confidence}`)}
-                                    </Text>
-                                </View>
-
-                                {/* ── Psychological impact sentence ── */}
-                                {workTimeResult && (
-                                    <View style={styles.impactBox}>
-                                        <Text style={styles.impactText}>
-                                            {t('scan.impactNoName', {
-                                                hours: workTimeResult.hours,
-                                                minutes: workTimeResult.minutes,
-                                            })}
-                                        </Text>
-                                    </View>
-                                )}
-
-                                <View style={styles.resultActions}>
-                                    <PrimaryButton
-                                        title={t('scan.saveToHistory')}
-                                        onPress={handleSave}
-                                        loading={isSaving}
-                                        style={styles.saveBtn}
-                                    />
-                                    <PrimaryButton
-                                        title={t('scan.scanAgain')}
-                                        onPress={handleReset}
-                                        style={styles.rescanBtn}
-                                    />
-                                </View>
-                            </Card>
-                        ) : (
-                            <Card style={styles.failCard}>
-                                <Text style={styles.failIcon}>🔍</Text>
-                                <Text style={styles.failTitle}>{t('scan.noTextFound')}</Text>
-                                <Text style={styles.failBody}>{t('scan.tryAgain')}</Text>
-                                <PrimaryButton
-                                    title={t('scan.scanAgain')}
-                                    onPress={handleReset}
-                                    style={styles.rescanBtn}
-                                />
-                            </Card>
-                        )}
-                    </View>
-                </ScrollView>
+                {/* ── Buttons pinned to bottom ── */}
+                <View style={styles.hookActions}>
+                    {dynamicMessage && (
+                        <PrimaryButton
+                            title={t('scan.saveToHistory')}
+                            onPress={handleSave}
+                            loading={isSaving}
+                            style={styles.hookSaveBtn}
+                        />
+                    )}
+                    <TouchableOpacity onPress={handleReset} style={styles.hookGhostBtn}>
+                        <Text style={styles.hookGhostBtnText}>{t('scan.scanAgain')}</Text>
+                    </TouchableOpacity>
+                </View>
             </Screen>
         );
     }
+
 
     // ════════════════════════════════════════════════════════════════════
     // CAMERA VIEW  (main screen)
@@ -856,5 +804,67 @@ const styles = StyleSheet.create({
         color: theme.colors.text,
         textAlign: 'center',
         lineHeight: 26,
+    },
+
+    // ── Hook (punchline) result screen ───────────────────────────────────
+    hookScreen: {
+        flex: 1,
+        backgroundColor: theme.colors.background,
+        paddingHorizontal: 28,
+        paddingBottom: 40,
+    },
+    hookStage: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    hookText: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        color: '#E53935',
+        textAlign: 'center',
+        lineHeight: 44,
+        paddingHorizontal: 8,
+    },
+    failCenter: {
+        alignItems: 'center',
+        gap: theme.spacing.md,
+    },
+    hookActions: {
+        gap: theme.spacing.sm,
+    },
+    hookSaveBtn: {
+        width: '100%',
+    },
+    hookGhostBtn: {
+        width: '100%',
+        alignItems: 'center',
+        paddingVertical: 14,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.15)',
+    },
+    hookGhostBtnText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: theme.colors.textSecondary,
+    },
+
+    // Price badge above the punchline
+    hookPriceBadge: {
+        backgroundColor: 'rgba(255,255,255,0.07)',
+        borderRadius: 999,
+        paddingHorizontal: 22,
+        paddingVertical: 8,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.12)',
+        marginBottom: 4,
+    },
+    hookPriceText: {
+        fontSize: 22,
+        fontWeight: '600',
+        color: 'rgba(255,255,255,0.75)',
+        textAlign: 'center',
+        letterSpacing: 0.5,
     },
 });

@@ -96,6 +96,9 @@ export const translations = {
     'scan.conversionFailed': 'Live rate unavailable — using original price',
     'scan.impactWithName': 'For {{name}}, you are spending {{hours}}h {{minutes}}m of your life. Is it worth it?',
     'scan.impactNoName': 'For this item, you are spending {{hours}}h {{minutes}}m of your life. Is it worth it?',
+    'scan.hooks.0': 'Is spending {{time}} of your life really worth it?',
+    'scan.hooks.1': '{{time}} of your life — all for this purchase?',
+    'scan.hooks.2': 'You are trading {{time}} of your life away for this...',
 
     // Errors
     'error.invalidPrice': 'Invalid Price',
@@ -207,6 +210,9 @@ export const translations = {
     'scan.conversionFailed': 'Canlı kur alınamadı — orijinal fiyat kullanılıyor',
     'scan.impactWithName': '{{name}} için ömüründen {{hours}} saat {{minutes}} dakika harcayacaksın. Değer mi?',
     'scan.impactNoName': 'Bu ürün için ömüründen {{hours}} saat {{minutes}} dakika harcayacaksın. Değer mi?',
+    'scan.hooks.0': 'Bu harcama için ömründen tam {{time}} feda etmeye gerçekten değer mi?',
+    'scan.hooks.1': '{{time}} saatlik emeğini sadece bunun için mi harcayacaksın?',
+    'scan.hooks.2': 'Hayatının {{time}} saatini bu harcamaya mı veriyorsun...',
 
     // Errors
     'error.invalidPrice': 'Geçersiz Fiyat',
@@ -318,6 +324,9 @@ export const translations = {
     'scan.conversionFailed': 'Live-Kurs nicht verfügbar — Originalpreis wird verwendet',
     'scan.impactWithName': 'Für {{name}} gibst du {{hours}} Std. {{minutes}} Min. deines Lebens aus. Löhnt es sich?',
     'scan.impactNoName': 'Für dieses Produkt gibst du {{hours}} Std. {{minutes}} Min. deines Lebens aus. Löhnt es sich?',
+    'scan.hooks.0': 'Ist es {{time}} deines Lebens wirklich wert?',
+    'scan.hooks.1': '{{time}} deines Lebens — alles nur für diesen Kauf?',
+    'scan.hooks.2': 'Du gibst {{time}} deines Lebens für diesen Einkauf aus...',
 
     // Errors
     'error.invalidPrice': 'Ungültiger Preis',
